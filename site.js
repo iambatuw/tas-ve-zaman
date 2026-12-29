@@ -24,6 +24,7 @@ const detail = {
 
 let activeRegion = 'all';
 let detailTrigger;
+let detailNotebookIndex;
 
 function normalizeSearch(value) {
   return value.toLocaleLowerCase('tr')
@@ -143,6 +144,8 @@ function mapUrl([latitude, longitude]) {
 
 function openPlace(place, trigger) {
   detailTrigger = trigger;
+  const notebookRow = trigger.closest('#notebook-stops > li');
+  detailNotebookIndex = notebookRow ? [...notebookRow.parentElement.children].indexOf(notebookRow) : -1;
   usePlaceImage(detail.image, place);
   detail.title.textContent = place.name;
   detail.location.textContent = `${place.locality} · ${place.city} · ${place.region}`;
@@ -172,5 +175,8 @@ document.addEventListener('click', (event) => {
   if (place) openPlace(place, button);
 });
 
-dialog.addEventListener('close', () => detailTrigger?.focus());
+dialog.addEventListener('close', () => {
+  if (detailTrigger?.isConnected) detailTrigger.focus();
+  else if (detailNotebookIndex >= 0) focusNotebookStop(detailNotebookIndex);
+});
 updateCatalog();

@@ -126,6 +126,6 @@
   .print-notebook :is(.site-header, .skip-link, .site-footer, main > section:not(#defter), .notebook-actions, .notebook-row-actions, .shared-trip, .trip-share-box, .notebook-stops details) { display: none !important; }
   .print-notebook .shell { width: 100%; }
   .print-notebook #defter { margin-top: 0; padding-top: 0; border: 0; }
-  .print-notebook .notebook-stops > li { display: grid; grid-template-columns: 1.6rem 1fr; break-inside: avoid; }
-  .print-notebook .notebook-print-note:not(:empty) { display: block; margin-top: .35rem; white-space: pre-wrap; }
+  .print-notebook .notebook-stops > li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); break-inside: avoid; }
+  .print-notebook .notebook-print-note:not(:empty) { display: block; margin-top: .35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }

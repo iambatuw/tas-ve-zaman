@@ -83,21 +83,23 @@ function addStops(ids) {
   notebookStatus.textContent = `${additions.length} durak deftere eklendi.`;
 }
 
-function makeTripAction(id, action, visibleText, label, disabled = false) {
+function makeTripAction(id, action, visibleText, label) {
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.tripAction = action;
   button.textContent = visibleText;
   button.setAttribute('aria-label', `${label} (${heritageStops.get(id).name})`);
-  button.disabled = disabled;
   return button;
 }
 
-function makeNote(entry, stop, open) {
+function updateNoteCopy(summary, printNote, note) {
+  summary.textContent = note ? 'Notu düzenle' : 'Not ekle';
+  printNote.textContent = note;
+}
+
+function makeNote(entry, stop) {
   const disclosure = document.createElement('details');
   const summary = document.createElement('summary');
-  summary.textContent = entry.note ? 'Notu düzenle' : 'Not ekle';
-  disclosure.open = open;
 
   const label = document.createElement('label');
   const input = document.createElement('textarea');
@@ -109,12 +111,13 @@ function makeNote(entry, stop, open) {
   label.textContent = `${stop.name} için not`;
   const printNote = document.createElement('p');
   printNote.className = 'notebook-print-note';
-  printNote.textContent = entry.note;
+  updateNoteCopy(summary, printNote, entry.note);
 
   input.addEventListener('input', () => {
-    entry.note = input.value;
-    printNote.textContent = entry.note;
-    summary.textContent = entry.note ? 'Notu düzenle' : 'Not ekle';
+    const current = itinerary.find(({ id }) => id === entry.id);
+    if (!current) return;
+    current.note = input.value;
+    updateNoteCopy(summary, printNote, current.note);
     saveNotebook();
   });
 
@@ -122,7 +125,7 @@ function makeNote(entry, stop, open) {
   return [disclosure, printNote];
 }
 
-function makeNotebookRow(entry, index, openNotes) {
+function makeNotebookRow(entry) {
   const stop = heritageStops.get(entry.id);
   const row = document.createElement('li');
   row.dataset.tripId = entry.id;
@@ -132,21 +135,62 @@ function makeNotebookRow(entry, index, openNotes) {
   link.className = 'notebook-stop-name';
   const city = document.createElement('p');
   city.textContent = stop.city;
-  info.append(link, city, ...makeNote(entry, stop, openNotes.has(entry.id)));
+  info.append(link, city, ...makeNote(entry, stop));
 
   const controls = document.createElement('div');
   controls.className = 'notebook-row-actions';
   controls.append(
-    makeTripAction(entry.id, 'up', '↑', 'Yukarı taşı', index === 0),
-    makeTripAction(entry.id, 'down', '↓', 'Aşağı taşı', index === itinerary.length - 1),
+    makeTripAction(entry.id, 'up', '↑', 'Yukarı taşı'),
+    makeTripAction(entry.id, 'down', '↓', 'Aşağı taşı'),
     makeTripAction(entry.id, 'remove', 'Kaldır', 'Kaldır'),
   );
   row.append(info, controls);
   return row;
 }
 
+function syncNotebookRow(row, entry, index) {
+  row.querySelector('[data-trip-action="up"]').disabled = index === 0;
+  row.querySelector('[data-trip-action="down"]').disabled = index === itinerary.length - 1;
+  const input = row.querySelector('textarea');
+  if (input.value === entry.note) return;
+
+  const { selectionStart, selectionEnd, selectionDirection } = input;
+  input.value = entry.note;
+  if (input === document.activeElement) input.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+  updateNoteCopy(row.querySelector('summary'), row.querySelector('.notebook-print-note'), entry.note);
+}
+
+function focusNotebookStop(index) {
+  const row = notebookList.children[Math.min(index, notebookList.children.length - 1)];
+  (row?.querySelector('.notebook-stop-name') ?? notebookEmpty.querySelector('a')).focus();
+}
+
+function renderNotebookRows() {
+  const focused = document.activeElement;
+  const focusedRow = focused?.closest('#notebook-stops > li');
+  const rows = new Map([...notebookList.children].map((row) => [row.dataset.tripId, row]));
+  const previousIndex = [...rows.values()].indexOf(focusedRow);
+  const savedIds = new Set(itinerary.map(({ id }) => id));
+  for (const [id, row] of rows) {
+    if (!savedIds.has(id)) row.remove();
+  }
+
+  itinerary.forEach((entry, index) => {
+    const row = rows.get(entry.id) ?? makeNotebookRow(entry);
+    syncNotebookRow(row, entry, index);
+    const current = notebookList.children[index];
+    if (current !== row) notebookList.insertBefore(row, current ?? null);
+  });
+
+  if (focusedRow && document.activeElement !== focused) {
+    if (focused.isConnected && !focused.disabled) focused.focus({ preventScroll: true });
+    else focusNotebookStop(previousIndex);
+  }
+}
+
 function tripShareUrl() {
   const url = new URL(window.location.href);
+  url.search = '';
   url.searchParams.set('rota', itinerary.map(({ id }) => id).join(','));
   url.hash = 'defter';
   return url.href;
@@ -161,15 +205,13 @@ function showShareBox(show) {
 }
 
 function renderNotebook() {
-  const openNotes = new Set([...notebookList.querySelectorAll('details[open]')]
-    .map((details) => details.closest('[data-trip-id]').dataset.tripId));
-  notebookList.replaceChildren(...itinerary.map((entry, index) => makeNotebookRow(entry, index, openNotes)));
   const count = itinerary.length;
   notebookEmpty.hidden = count > 0;
   notebookActions.hidden = count === 0;
   navStopCount.hidden = count === 0;
   navStopCount.textContent = count;
   notebookSummary.textContent = count ? `${count} durak · Sırayı değiştir, not ekle veya rotayı paylaş.` : 'Kaydettiğin duraklar bu tarayıcıda saklanır.';
+  renderNotebookRows();
   if (!shareBox.hidden) showShareBox(count > 0);
   document.querySelectorAll('button[data-save-stop]').forEach(updateSaveControl);
   document.dispatchEvent(new Event('notebookchange'));
@@ -200,8 +242,7 @@ notebookList.addEventListener('click', (event) => {
 
   if (action === 'remove') {
     removeStop(index);
-    const neighbor = notebookList.children[Math.min(index, itinerary.length - 1)];
-    (neighbor?.querySelector('.notebook-stop-name') ?? notebookEmpty.querySelector('a')).focus();
+    focusNotebookStop(index);
     return;
   }
 
