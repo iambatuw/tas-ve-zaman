@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Türkiye’nin yedi bölgesinden tarihî yerler. Göreme’den Ani’ye, fotoğraflar ve kaynaklarla bir kültür mirası atlası.">
+  <meta name="theme-color" content="#f7f3ea">
+  <title>Taş ve Zaman | Türkiye’nin Tarih Atlası</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="trip.css">
+  <noscript><style>.search,.regions,.timeline,.hero-media figcaption,.site-footer details,.site-header a[href="#donemler"],.site-header a[href="#harita"],.site-header a[href="#rotalar"],.site-header a[href="#defter"]{display:none}</style></noscript>
+  <script src="places.js" defer></script>
+  <script src="assets/turkey-provinces.js" defer></script>
+  <script src="map-landmarks.js" defer></script>
+  <script src="heritage-index.js" defer></script>
+  <script src="notebook.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="atlas-map.js" defer></script>
+  <script src="routes.js" defer></script>
+</head>
+<body id="baslangic">
+  <a class="skip-link" href="#yerler">Tarihî yerlere geç</a>
+  <header class="site-header shell">
+    <a class="wordmark" href="#baslangic">Taş ve Zaman<span aria-hidden="true">.</span></a>
+    <nav aria-label="Ana menü">
+      <a href="#harita">Harita</a>
+      <a href="#yerler">Yerler</a>
+      <a href="#rotalar">Rotalar</a>
+      <a href="#defter" class="notebook-nav">Gezi defteri<span id="nav-stop-count" hidden></span></a>
+      <a href="#donemler">Dönemler</a>
+      <a class="nav-sources" href="#kaynaklar">Kaynaklar</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="label">Türkiye’nin tarih atlası</p>
+        <h1 id="hero-title">Taşa yazılan<br><em>tarih.</em></h1>
+        <p class="hero-intro">Kaya kiliselerinden kervan kentlerine, Türkiye’nin yedi bölgesinden tarihî duraklar.</p>
+        <a class="hero-link" href="#yerler">Yerleri incele <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-media">
+        <img src="assets/goreme.webp" srcset="assets/goreme-small.webp 850w, assets/goreme.webp 1700w" sizes="(max-width: 680px) 94vw, (max-width: 1360px) 56vw, 760px" width="1700" height="1133" fetchpriority="high" alt="Göreme’deki volkanik kayalıklar ve peri bacaları">
+        <figcaption>
+          <button type="button" data-place="goreme" class="hero-location" aria-haspopup="dialog">
+            <span class="label">İç Anadolu</span>
+            <span>Göreme, Nevşehir <span class="hero-location-arrow" aria-hidden="true">↗</span></span>
+          </button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="atlas-map" id="harita" aria-labelledby="map-title" hidden>
+      <header class="map-heading">
+        <h2 id="map-title">Türkiye haritası</h2>
+        <p>Bir il seç, tarihî yerlerini gör.</p>
+      </header>
+      <div class="map-layout">
+        <figure class="map-figure">
+          <svg id="province-map" viewBox="0 0 1000 450" width="1000" height="450" aria-hidden="true">
+            <text class="map-sea" x="563" y="36">Karadeniz</text>
+            <text class="map-sea" x="332" y="427">Akdeniz</text>
+            <g id="province-shapes"></g>
+          </svg>
+          <figcaption class="map-legend">
+            <span><i class="map-swatch featured" aria-hidden="true"></i> Atlas yazısı bulunan il</span>
+            <span><i class="map-swatch selected" aria-hidden="true"></i> Seçili il</span>
+          </figcaption>
+        </figure>
+        <div class="map-index">
+          <label for="province-select">İl seç</label>
+          <select id="province-select"></select>
+          <h3 id="map-province-title"></h3>
+          <p id="map-announcement" class="sr-only" role="status"></p>
+          <ul id="map-place-list" class="map-place-list" aria-labelledby="map-province-title"></ul>
+          <p id="map-empty" hidden>Bu il için henüz bir durak eklenmemiş.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="yerler" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <h2 id="catalog-title">Tarihî yerler</h2>
+        <div class="search" role="search" aria-label="Tarihî yerlerde ara">
+          <label for="place-search">Yer veya şehir ara</label>
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="place-search" type="search" placeholder="Örn. Efes, Kars" autocomplete="off">
+          </div>
+        </div>
+      </div>
+      <div id="region-filter" class="regions" role="group" aria-label="Bölgeye göre filtrele">
+        <button type="button" data-region="all" aria-pressed="true">Tümü</button>
+        <button type="button" data-region="Marmara" aria-pressed="false">Marmara</button>
+        <button type="button" data-region="Ege" aria-pressed="false">Ege</button>
+        <button type="button" data-region="Akdeniz" aria-pressed="false">Akdeniz</button>
+        <button type="button" data-region="İç Anadolu" aria-pressed="false">İç Anadolu</button>
+        <button type="button" data-region="Karadeniz" aria-pressed="false">Karadeniz</button>
+        <button type="button" data-region="Doğu Anadolu" aria-pressed="false">Doğu Anadolu</button>
+        <button type="button" data-region="Güneydoğu Anadolu" aria-pressed="false">Güneydoğu Anadolu</button>
+      </div>
+      <p class="result-count" id="result-count" role="status"></p>
+      <div class="place-grid" id="place-grid"></div>
+      <div class="empty" id="empty-state" hidden>
+        <p>Aramana uyan tarihî yer bulunamadı.</p>
+        <button type="button" id="reset-filters" class="text-button">Filtreleri temizle</button>
+      </div>
+      <noscript>
+        <p>Yerleri ve filtreleri görmek için JavaScript’i açabilirsin. <a href="https://whc.unesco.org/en/statesparties/tr">UNESCO’nun Türkiye listesini de inceleyebilirsin.</a></p>
+      </noscript>
+    </section>
+
+    <section class="route-section" id="rotalar" aria-labelledby="route-title" hidden>
+      <h2 id="route-title">Gezi rotaları</h2>
+      <div class="route-layout">
+        <div id="route-options" class="route-options" role="group" aria-label="Gezi rotası seç"></div>
+        <div class="route-preview">
+          <figure class="route-photo">
+            <img id="route-image" alt="" width="1040" height="630" loading="lazy" decoding="async">
+            <figcaption id="route-image-caption"></figcaption>
+          </figure>
+          <div class="route-copy">
+            <h3 id="route-name"></h3>
+            <p id="route-description"></p>
+            <ol id="route-stops" class="route-stops" aria-labelledby="route-name"></ol>
+            <div class="route-actions">
+              <button type="button" id="add-route" class="trip-primary">Rotayı deftere ekle</button>
+              <a href="#defter">Defteri aç</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="timeline" id="donemler" aria-labelledby="timeline-title">
+      <div class="timeline-heading">
+        <h2 id="timeline-title">Dönemler</h2>
+        <p>Göbekli Tepe’den Safranbolu’ya, yerlerin öne çıkan dönemleri.</p>
+      </div>
+      <ol class="timeline-list" id="timeline-list"></ol>
+    </section>
+
+    <section class="notebook" id="defter" aria-labelledby="notebook-title" hidden>
+      <header class="notebook-heading">
+        <div>
+          <h2 id="notebook-title">Gezi defteri</h2>
+          <p id="notebook-summary">Kaydettiğin duraklar bu tarayıcıda saklanır.</p>
+        </div>
+        <div id="notebook-actions" class="notebook-actions" hidden>
+          <button type="button" id="trip-share" class="trip-primary" aria-expanded="false" aria-controls="trip-share-box">Paylaşım bağlantısı</button>
+          <button type="button" id="trip-print" class="trip-secondary">Yazdır</button>
+        </div>
+      </header>
+      <p id="notebook-storage-error" hidden>Tarayıcı bu oturumda kalıcı kayıt yapamıyor.</p>
+      <p id="notebook-status" class="sr-only" role="status"></p>
+      <div id="trip-share-box" class="trip-share-box" hidden>
+        <label for="trip-share-url">Rota bağlantısı</label>
+        <div>
+          <input id="trip-share-url" type="text" readonly>
+          <button type="button" id="trip-copy" class="trip-secondary">Kopyala</button>
+        </div>
+        <p id="trip-copy-feedback" role="status">Kişisel notların bağlantıya eklenmez.</p>
+      </div>
+      <div id="shared-trip" class="shared-trip" hidden>
+        <h3>Paylaşılan rota</h3>
+        <ol id="shared-trip-stops"></ol>
+        <div class="notebook-actions">
+          <button type="button" id="import-trip" class="trip-primary">Bu rotayı deftere ekle</button>
+          <button type="button" id="dismiss-trip" class="trip-secondary">Paylaşımı kapat</button>
+        </div>
+      </div>
+      <div id="notebook-empty" class="notebook-empty">
+        <p>Defterde henüz durak yok.</p>
+        <a href="#harita">Haritadan bir durak seç</a>
+      </div>
+      <ol id="notebook-stops" class="notebook-stops"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer shell" id="kaynaklar">
+    <div class="footer-main">
+      <div>
+        <h2>Kaynaklar</h2>
+        <p>Her atlas yazısının sonunda ilgili UNESCO kaydı yer alır.</p>
+        <a href="https://whc.unesco.org/en/statesparties/tr">UNESCO’nun Türkiye listesi <span aria-hidden="true">↗</span></a>
+        <p>İl sınırları <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/">Natural Earth</a> verisinden sadeleştirildi.</p>
+      </div>
+      <details>
+        <summary>Fotoğraf sahipleri ve lisanslar</summary>
+        <p>Görseller ekrana göre kırpılmış ve WebP biçimine dönüştürülmüştür.</p>
+        <ul class="photo-credits" id="photo-credits"></ul>
+      </details>
+    </div>
+    <div class="footer-end">
+      <span class="wordmark">Taş ve Zaman<span aria-hidden="true">.</span></span>
+      <a href="#baslangic">Başa dön <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <template id="place-template">
+    <article class="place-card">
+      <div class="place-media"><img alt="" width="1000" height="750" loading="lazy" decoding="async"></div>
+      <p class="place-location"></p>
+      <h3><button type="button" class="place-link" aria-haspopup="dialog"></button></h3>
+      <p class="place-description"></p>
+      <div class="place-card-foot"><p class="place-period label"></p></div>
+    </article>
+  </template>
+
+  <dialog id="place-dialog" aria-labelledby="detail-title">
+    <div class="detail-panel">
+      <form method="dialog" class="detail-close-form">
+        <p id="detail-location" class="label"></p>
+        <button type="submit" class="detail-close" aria-label="Yer bilgisini kapat" autofocus><span aria-hidden="true">×</span></button>
+      </form>
+      <div class="detail-media"><img id="detail-image" alt="" width="1000" height="650"></div>
+      <div class="detail-body">
+        <h2 id="detail-title"></h2>
+        <dl class="detail-facts">
+          <div><dt>Dönem</dt><dd id="detail-period"></dd></div>
+          <div><dt>UNESCO kaydı</dt><dd id="detail-year"></dd></div>
+        </dl>
+        <div id="detail-text"></div>
+        <h3>Yerinde bak</h3>
+        <p id="detail-look"></p>
+        <div class="detail-links">
+          <button type="button" id="detail-save" class="save-stop" aria-pressed="false">Kaydet</button>
+          <a id="detail-source" href="https://whc.unesco.org/" target="_blank" rel="noopener">UNESCO kaydı <span aria-hidden="true">↗</span><span class="sr-only"> (yeni sekme)</span></a>
+          <a id="detail-map" href="https://www.openstreetmap.org/" target="_blank" rel="noopener"><span id="detail-map-label">Haritada göster</span> <span aria-hidden="true">↗</span><span class="sr-only"> (yeni sekme)</span></a>
+          <a id="detail-map-second" href="https://www.openstreetmap.org/" target="_blank" rel="noopener" hidden>Letoon haritası <span aria-hidden="true">↗</span><span class="sr-only"> (yeni sekme)</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
